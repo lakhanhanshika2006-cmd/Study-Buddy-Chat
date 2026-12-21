@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Buddy Chat 🎓</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-icon">🎓</div>
+        <div>
+          <h1>Study Buddy Chat</h1>
+          <p class="subtitle">Your Multimodal College AI Assistant</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="status-badge" class="badge badge-connecting">
+          <span class="status-dot"></span>
+          <span id="status-text">Connecting...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Error Banner (Hidden by default) -->
+    <div id="error-banner" class="error-banner hidden" role="alert">
+      <span class="error-icon">⚠️</span>
+      <span id="error-text">An error occurred.</span>
+      <button id="close-error-btn" class="close-error-btn" aria-label="Dismiss error">&times;</button>
+    </div>
+
+    <!-- Chat Messages Container -->
+    <main class="chat-container" id="chat-messages" aria-live="polite">
+      <!-- Welcome Message -->
+      <div class="message-row bot-row">
+        <div class="avatar bot-avatar">🤖</div>
+        <div class="message-bubble bot-bubble">
+          <div class="bubble-header">Study Buddy</div>
+          <div class="bubble-content">
+            Hello! I am your <strong>Study Buddy</strong>. You can ask me any study questions, and I'll explain them step by step.
+            <div class="tip-box">
+              💬 <strong>Text:</strong> Type any question and press Enter.<br>
+              🖼️ <strong>Image:</strong> Upload a photo of any question, equation, or diagram to solve &amp; explain it.<br>
+              🎤 <strong>Voice / Audio:</strong> Click the <strong>mic</strong> to record your question or upload audio — you can even combine an image + voice question!
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Loading Indicator (Hidden by default) -->
+    <div id="loading-indicator" class="loading-indicator hidden">
+      <div class="avatar bot-avatar">🤖</div>
+      <div class="loading-bubble">
+        <span id="loading-text" class="loading-text">Study Buddy is thinking</span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <footer class="input-area">
+      <!-- Image Preview Strip (Visible when image is selected) -->
+      <div id="image-preview-bar" class="media-preview-bar hidden">
+        <div class="preview-card">
+          <img id="image-preview-img" src="" alt="Selected preview">
+          <div class="preview-info">
+            <span id="preview-filename" class="preview-filename">image.png</span>
+            <span id="preview-filesize" class="preview-filesize">0 KB</span>
+          </div>
+          <button type="button" id="remove-image-btn" class="btn-remove-media" title="Remove image">&times;</button>
+        </div>
+      </div>
+
+      <!-- Audio Preview Strip (Visible when audio is selected) -->
+      <div id="audio-preview-bar" class="media-preview-bar hidden">
+        <div class="audio-preview-card">
+          <div class="audio-card-top">
+            <div class="audio-icon-badge">🎙️</div>
+            <div class="preview-info">
+              <span id="audio-filename" class="preview-filename">lecture.mp3</span>
+              <span id="audio-filesize" class="preview-filesize">0 KB</span>
+            </div>
+            <button type="button" id="remove-audio-btn" class="btn-remove-media" title="Remove audio">&times;</button>
+          </div>
+          <audio id="audio-preview-player" controls preload="metadata" class="mini-audio-player"></audio>
+          <div id="audio-preview-note" class="audio-preview-note hidden"></div>
+          <div class="audio-mode-selector">
+            <span class="mode-title">AI Action:</span>
+            <label class="mode-pill">
+              <input type="radio" name="audio-mode" value="answer" checked>
+              <span>💬 Answer Question</span>
+            </label>
+            <label class="mode-pill">
+              <input type="radio" name="audio-mode" value="summarize">
+              <span>💡 Summarize & Notes</span>
+            </label>
+            <label class="mode-pill">
+              <input type="radio" name="audio-mode" value="transcribe">
+              <span>📝 Verbatim Transcript</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Voice Recording Strip (Visible while recording) -->
+      <div id="recording-bar" class="media-preview-bar hidden" role="status" aria-live="polite">
+        <div class="recording-card">
+          <div class="recording-status">
+            <span class="rec-dot"></span>
+            <span class="recording-label">Recording voice question...</span>
+            <span id="recording-timer" class="recording-timer">00:00</span>
+          </div>
+          <div class="recording-actions">
+            <button type="button" id="cancel-record-btn" class="btn-rec-secondary" title="Discard recording">Cancel</button>
+            <button type="button" id="stop-record-btn" class="btn-rec-secondary" title="Stop and preview before sending">Stop</button>
+            <button type="button" id="send-record-btn" class="btn-rec-primary" title="Stop and ask Study Buddy now">Stop &amp; Ask</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="chat-form" class="chat-form">
+        <!-- Hidden file inputs -->
+        <input
+          type="file"
+          id="image-input"
+          accept="image/png, image/jpeg, image/jpg, image/webp"
+          style="display: none;"
+        >
+        <input
+          type="file"
+          id="audio-input"
+          accept=".mp3,.wav,.m4a,.mp4,.aac,.ogg,.opus,.webm,.flac,.aif,.aiff,audio/*"
+          style="display: none;"
+        >
+
+        <!-- Attach Image Button -->
+        <button
+          type="button"
+          id="attach-image-btn"
+          class="btn-attach"
+          title="Upload an image (PNG, JPG up to 15MB)"
+          aria-label="Upload an image"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </button>
+
+        <!-- Attach Audio File Button -->
+        <button
+          type="button"
+          id="attach-audio-btn"
+          class="btn-attach"
+          title="Upload audio file (MP3, WAV, M4A, OGG, OPUS, AAC, FLAC up to 15MB)"
+          aria-label="Upload audio file"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </button>
+
+        <!-- Record Voice Question Button -->
+        <button
+          type="button"
+          id="record-audio-btn"
+          class="btn-attach btn-mic"
+          title="Record your voice question"
+          aria-label="Record your voice question"
+          aria-pressed="false"
+        >
+          <svg id="mic-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <svg id="stop-icon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+          </svg>
+        </button>
+
+        <div class="input-wrapper">
+          <textarea
+            id="message-input"
+            rows="1"
+            placeholder="Ask a question, upload an image, or attach audio (lectures, voice notes)..."
+            autocomplete="off"
+          ></textarea>
+        </div>
+        <button type="submit" id="send-button" class="btn-send" aria-label="Send message">
+          <span>Send</span>
+          <svg class="send-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+      <div class="input-footer-note">
+        Press <strong>Enter</strong> to send, or click the <strong>mic</strong> to ask by voice. Supported: Images (PNG, JPG, WEBP) &amp; Audio (MP3, WAV, M4A, OGG, OPUS, AAC, FLAC up to 15MB).
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
