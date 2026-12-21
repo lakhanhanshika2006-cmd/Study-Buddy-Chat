@@ -59,3 +59,18 @@ This project helped me explore AI-powered application development and gain pract
 ---
 
 Made with curiosity and a passion for AI & Technology. 🚀
+---
+
+## 📸 Project Screenshots
+
+### 1. Study Buddy Chat – Home Page
+![Home Page](screenshots/home.png)
+
+### 2. Text Chat
+![Text Chat](screenshots/text-chat.png)
+
+### 3. Image Upload
+![Image Upload](screenshots/image-upload.png)
+
+### 4. Voice Interaction
+![Voice Interaction](screenshots/voice-chat.png)
