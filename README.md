@@ -76,4 +76,19 @@ Made with curiosity and a passion for AI & Technology. 🚀
 ### 4. Voice Interaction
 ![Voice Interaction](screenshots/Screenshot%202026-12-21%20173331.png)
 
+🎥 Project Demo
+
+Here is a demonstration of Study Buddy Chat – Multimodal AI Assistant.
+
+The video demonstrates:
+
+- Text-based AI conversations
+- Image upload and understanding
+- Voice-based question interaction
+- AI-generated educational explanations
+- 
+
+https://github.com/user-attachments/assets/bc24a16d-2e69-408c-a899-2f6d62548001
+
+
 
